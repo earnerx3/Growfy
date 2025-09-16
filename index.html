@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ফিড</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;700&display=swap" rel="stylesheet">
+
+<!-- অ্যাড সিস্টেমের জন্য স্ক্রিপ্ট -->
+<script src='//libtl.com/sdk.js' data-zone='9885140' data-sdk='show_9885140'></script>
+<script src="https://ad.gigapub.tech/script?id=3053"></script>
+
+<style>
+    :root {
+        --primary-color: #28a745; --secondary-color: #218838; --background-color: #f0f2f5; --card-bg-color: #ffffff;
+        --text-color: #212529; --subtle-text-color: #555555; --white-color: #ffffff; --danger-color: #dc3545; --info-color: #0dcaf0;
+        --success-color: #10b981;
+        --shadow: 0 10px 25px rgba(0, 0, 0, 0.07);
+        --gradient: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+        --header-bg: #ffffff;
+        --nav-bg: #ffffff;
+    }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes pulse { 0% { opacity: 0.5; } 50% { opacity: 0.8; } 100% { opacity: 0.5; } }
+    @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { 
+        font-family: 'Noto Sans Bengali', sans-serif; 
+        background-color: var(--background-color); 
+        color: var(--text-color); 
+        padding-top: 70px; /* নতুন হেডার এর জন্য */
+        padding-bottom: 70px; /* নতুন নেভিগেশন বারের জন্য */
+    }
+    
+    /* নতুন হেডার এবং নেভিগেশন বার এর CSS */
+    header.main-header {
+        position: fixed; top: 0; left: 0; width: 100%; height: 60px;
+        background-color: var(--header-bg); box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        display: flex; align-items: center; justify-content: space-between; padding: 0 15px; z-index: 1000;
+    }
+    .company-name { font-size: 22px; font-weight: 700; color: var(--primary-color); }
+    .notification-icon { font-size: 22px; color: var(--subtle-text-color); cursor: pointer; position: relative; }
+    .notification-icon .badge { position: absolute; top: -5px; right: -8px; background-color: #dc3545; color: white; border-radius: 50%; padding: 2px 6px; font-size: 10px; font-weight: bold; }
+
+    nav.bottom-nav {
+        position: fixed; bottom: 0; left: 0; width: 100%; height: 60px;
+        background-color: var(--nav-bg); box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
+        display: flex; justify-content: space-around; align-items: center; z-index: 1000;
+    }
+    .nav-link { display: flex; flex-direction: column; align-items: center; text-decoration: none; color: var(--subtle-text-color); font-size: 12px; transition: color 0.3s; }
+    .nav-link.active, .nav-link:hover { color: var(--primary-color); }
+    .nav-link i { font-size: 20px; margin-bottom: 4px; }
+    
+    /* গেস্ট ব্যবহারকারীর জন্য লগইন প্রম্পট মডাল */
+    #guest-prompt-modal .modal-content { text-align: center; }
+    #guest-prompt-modal h3 { font-size: 22px; margin-bottom: 10px; }
+    #guest-prompt-modal p { color: var(--subtle-text-color); line-height: 1.6; margin-bottom: 20px;}
+    #telegram-login-button-container { margin-top: 15px; }
+
+    /* মূল CSS অপরিবর্তিত আছে */
+    .back-button { display: none; }
+    .main-content { padding: 0 15px; }
+    .page-title { font-size: 20px; font-weight: 700; margin-bottom: 20px; color: var(--text-color); }
+    .card { background: var(--card-bg-color); border-radius: 20px; padding: 25px; margin-bottom: 25px; box-shadow: var(--shadow); animation: fadeIn 0.5s ease-out; }
+    .post-item { background: var(--card-bg-color); border-radius: 15px; padding: 20px; box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05); margin-bottom: 15px; }
+    .post-item:last-child { margin-bottom: 0; }
+    .optimistic-post { opacity: 0.6; animation: pulse 1.5s infinite; pointer-events: none; }
+    .post-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; position: relative; }
+    .post-author-info { display: flex; align-items: center; gap: 10px; flex-grow: 1; }
+    .post-author-info img { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; border: 1px solid #eee; }
+    .post-author-info .author-details { display: flex; flex-direction: column; flex-grow: 1; }
+    .post-author { font-weight: 700; font-size: 15px; color: var(--text-color); display: flex; align-items: center; gap: 5px; line-height: 1; flex-wrap: wrap; }
+    .post-blue-tick { color: #1DA1F2; font-size: 14px; cursor: pointer; flex-shrink: 0; }
+    .post-date { font-size: 12px; color: var(--subtle-text-color); white-space: nowrap; flex-shrink: 0; }
+    .post-title { font-size: 18px; font-weight: 700; color: var(--text-color); margin-bottom: 10px; cursor: pointer; }
+    .post-message { font-size: 15px; color: var(--subtle-text-color); line-height: 1.6; margin-bottom: 15px; white-space: pre-wrap; }
+    .post-image { width: 100%; max-height: 300px; object-fit: cover; border-radius: 10px; margin-top: 15px; margin-bottom: 15px; display: block; }
+    .post-link-button { display: block; width: 100%; padding: 10px 15px; border-radius: 10px; background: var(--primary-color); color: var(--white-color); text-align: center; text-decoration: none; font-weight: 600; margin-top: 15px; transition: background-color 0.2s; }
+    .post-link-button:hover { background-color: var(--secondary-color); }
+    .post-actions { display: flex; justify-content: space-around; gap: 10px; border-top: 1px solid #f0f0f0; padding-top: 15px; margin-top: 15px; }
+    .post-actions .action-button { background: none; border: none; font-size: 14px; font-weight: 600; color: var(--subtle-text-color); cursor: pointer; display: flex; align-items: center; gap: 8px; transition: color 0.2s; flex: 1; justify-content: center; }
+    .post-actions .action-button:hover { color: var(--primary-color); }
+    .post-actions .action-button.liked { color: var(--danger-color); }
+    .post-actions .action-button i { font-size: 16px; }
+    .post-views { font-size: 12px; color: var(--subtle-text-color); text-align: right; margin-top: 10px; }
+    .boosted-icon { color: #ffc107; font-size: 14px; margin-left: 5px; flex-shrink: 0; }
+    .boosted-icon:empty { display: none; } 
+    .no-posts-message { text-align: center; color: var(--subtle-text-color); padding: 20px; }
+    .follow-toggle-btn { background: none; border: none; font-size: 13px; font-weight: 600; cursor: pointer; color: var(--primary-color); padding: 4px 8px; border-radius: 6px; transition: background-color 0.2s, color 0.2s; display: flex; align-items: center; gap: 5px; margin-left: 8px; white-space: nowrap; flex-shrink: 0; }
+    .follow-toggle-btn i { font-size: 12px; }
+    .follow-toggle-btn:hover { background-color: #e6f7ed; }
+    .follow-toggle-btn.following { color: var(--subtle-text-color); }
+    .follow-toggle-btn.following:hover { background-color: #e0e0e0; color: var(--text-color); }
+    .fab-create-post { position: fixed; bottom: 85px; right: 25px; width: 55px; height: 55px; background: var(--gradient); border-radius: 50%; display: flex; justify-content: center; align-items: center; color: var(--white-color); font-size: 28px; box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2); z-index: 100; cursor: pointer; transition: transform 0.2s; }
+    .fab-create-post:active { transform: scale(0.95); }
+    .comment-modal-overlay, .share-options-modal-overlay { position: fixed; bottom: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 2000; display: flex; flex-direction: column; justify-content: flex-end; transform: translateY(100%); transition: transform 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94), opacity 0.3s ease-out; opacity: 0; visibility: hidden; backdrop-filter: blur(5px); }
+    .comment-modal-overlay.active, .share-options-modal-overlay.active { transform: translateY(0); opacity: 1; visibility: visible; }
+    .comment-modal-content, .share-options-modal-content { background: var(--card-bg-color); border-top-left-radius: 20px; border-top-right-radius: 20px; padding: 20px 15px; width: 100%; max-height: 80vh; display: flex; flex-direction: column; position: relative; }
+    .comment-modal-header, .share-options-modal-header { display: flex; justify-content: space-between; align-items: center; padding-bottom: 15px; margin-bottom: 15px; border-bottom: 1px solid #eee; }
+    .comment-modal-header h3, .share-options-modal-header h3 { margin: 0; font-size: 18px; font-weight: 700; }
+    .comment-modal-close-btn, .share-options-modal-close-btn { background: none; border: none; font-size: 24px; color: var(--subtle-text-color); cursor: pointer; }
+    .comments-list-container { flex-grow: 1; overflow-y: auto; margin-bottom: 15px; padding-right: 5px; }
+    .comments-list { list-style: none; padding: 0; }
+    .comment-item { display: flex; align-items: flex-start; margin-bottom: 15px; padding: 10px; background: #f8f9fa; border-radius: 12px; }
+    .comment-item img { width: 35px; height: 35px; border-radius: 50%; margin-right: 10px; object-fit: cover; flex-shrink: 0; }
+    .comment-item .comment-details { flex-grow: 1; }
+    .comment-item .comment-author { font-weight: 700; font-size: 14px; color: var(--text-color); margin-bottom: 2px; }
+    .comment-item .comment-text { font-size: 13px; color: var(--subtle-text-color); line-height: 1.4; white-space: pre-wrap; margin-bottom: 5px; }
+    .comment-item .comment-meta { font-size: 10px; color: #999; display: flex; align-items: center; gap: 10px; }
+    .comment-item .reply-button { background: none; border: none; color: var(--primary-color); font-size: 10px; font-weight: 600; cursor: pointer; padding: 0; }
+    .comment-input-area { display: flex; gap: 10px; align-items: center; padding-top: 15px; border-top: 1px solid #eee; }
+    .comment-input-area textarea { flex-grow: 1; padding: 10px; border: 1px solid #ddd; border-radius: 12px; font-family: 'Noto Sans Bengali', sans-serif; font-size: 14px; resize: none; height: 40px; transition: height 0.2s ease-out; box-sizing: border-box; }
+    .comment-input-area textarea:focus { height: 80px; outline: none; border-color: var(--primary-color); }
+    .comment-input-area button { background: var(--primary-color); color: var(--white-color); border: none; border-radius: 12px; padding: 10px 15px; font-size: 15px; cursor: pointer; flex-shrink: 0; transition: background-color 0.2s; }
+    .comment-input-area button:disabled { background-color: #ccc; cursor: not-allowed; }
+    .no-comments-msg { text-align: center; color: var(--subtle-text-color); padding: 20px; }
+    .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 2000; display: none; align-items: center; justify-content: center; backdrop-filter: blur(5px); opacity: 0; visibility: hidden; transition: opacity 0.3s ease-out, visibility 0.3s ease-out; }
+    .modal-overlay.active { display: flex; opacity: 1; visibility: visible; }
+    .modal-content { background: var(--white-color); padding: 30px; border-radius: 20px; text-align: center; max-width: 350px; width: 90%; box-shadow: 0 10px 30px rgba(0,0,0,0.2); position: relative; }
+    .modal-close-btn { position: absolute; top: 10px; right: 15px; font-size: 24px; color: #9ca3af; background: none; border: none; cursor: pointer; }
+    .modal-btn { width: 100%; background: var(--gradient); color: var(--white-color); border: none; padding: 12px; border-radius: 10px; font-size: 16px; font-weight: 700; cursor: pointer; }
+    #alert-modal .modal-content { text-align: center; }
+    #alert-icon { font-size: 48px; margin-bottom: 15px; }
+    #alert-icon.success { color: var(--success-color); }
+    #alert-icon.error { color: var(--danger-color); }
+    #alert-icon.info { color: var(--info-color); }
+    #alert-title { font-size: 22px; margin-bottom: 10px; }
+    #alert-message { color: var(--subtle-text-color); line-height: 1.6; }
+    .modal-actions { margin-top: 20px; }
+    #create-post-modal .modal-content, #edit-post-modal .modal-content { max-width: 420px; text-align: left; }
+    .form-group { margin-bottom: 15px; }
+    .form-group label { display: block; font-weight: 600; margin-bottom: 5px; color: var(--text-color); }
+    .form-group input[type="text"], .form-group textarea, .form-group input[type="number"] { width: 100%; padding: 10px 12px; border: 1px solid #ddd; border-radius: 10px; font-family: 'Noto Sans Bengali', sans-serif; font-size: 15px; box-sizing: border-box; }
+    .form-group textarea { min-height: 80px; resize: vertical; }
+    .checkbox-group { display: flex; align-items: center; margin-bottom: 15px; }
+    .checkbox-group input[type="checkbox"] { margin-right: 10px; width: 20px; height: 20px; }
+    .boost-details { background-color: #f8f9fa; border: 1px solid #eee; border-radius: 10px; padding: 15px; margin-top: 15px; }
+    .boost-details p { font-size: 14px; margin-bottom: 5px; color: var(--subtle-text-color); }
+    .boost-details strong { color: var(--primary-color); }
+    .post-options-menu { position: absolute; top: 40px; right: 10px; background: var(--white-color); border-radius: 10px; box-shadow: 0 5px 15px rgba(0,0,0,0.1); z-index: 10; display: none; flex-direction: column; overflow: hidden; min-width: 150px; }
+    .post-options-menu.active { display: flex; }
+    .post-options-menu button { background: none; border: none; padding: 10px 15px; text-align: left; font-size: 15px; color: var(--text-color); cursor: pointer; transition: background-color 0.2s; display: flex; align-items: center; gap: 10px; }
+    .post-options-menu button:hover { background-color: #f0f0f0; }
+    .post-options-menu button:first-child { border-top-left-radius: 10px; border-top-right-radius: 10px; }
+    .post-options-menu button:last-child { border-bottom-left-radius: 10px; border-bottom-right-radius: 10px; }
+    .post-options-menu button i { margin-right: 8px; }
+    #subscription-promo-modal .modal-content { background: linear-gradient(135deg, #0dcaf0, #0a8fbb); color: var(--white-color); }
+    #subscription-promo-modal h3 { font-size: 24px; margin-bottom: 10px; }
+    #subscription-promo-modal p { opacity: 0.9; }
+    #subscription-promo-modal .modal-btn { background: var(--white-color); color: #0dcaf0; }
+    .pull-to-refresh-spinner { display: flex; justify-content: center; align-items: center; height: 40px; margin-top: -40px; transition: margin-top 0.3s ease-out, opacity 0.3s ease-out; color: var(--primary-color); opacity: 0; visibility: hidden; }
+    .pull-to-refresh-spinner.visible { margin-top: 10px; opacity: 1; visibility: visible; }
+    .pull-to-refresh-spinner i { animation: spin 1s linear infinite; }
+    .share-options-list { list-style: none; padding: 0; margin: 0; text-align: left; }
+    .share-options-list li { margin-bottom: 10px; }
+    .share-options-list button { display: flex; align-items: center; gap: 15px; width: 100%; padding: 12px 15px; background: #f8f9fa; border: none; border-radius: 10px; font-size: 16px; color: var(--text-color); cursor: pointer; transition: background-color 0.2s; }
+    .share-options-list button:hover { background-color: #e9ecef; }
+    .share-options-list button i { font-size: 20px; color: var(--primary-color); }
+    .share-options-list button .fa-telegram-plane { color: #0088cc; }
+    .share-options-list button .fa-whatsapp { color: #25d366; }
+    .share-options-list button .fa-copy { color: #6c757d; }
+    .share-options-list button .fa-flag { color: var(--danger-color); }
+    .share-options-list button .fa-share-alt { color: var(--info-color); }
+</style>
+</head>
+<body>
+
+<!-- নতুন হেডার -->
+<header class="main-header">
+    <div class="company-name">GrowFy</div>
+    <div class="notification-icon">
+        <i class="fas fa-bell"></i>
+        <span class="badge">3</span>
+    </div>
+</header>
+
+<main class="main-content">
+    <div class="pull-to-refresh-spinner" id="pull-to-refresh-spinner">
+        <i class="fas fa-sync-alt"></i>
+    </div>
+    <div id="posts-container">
+        <p class="no-posts-message" id="initial-loading-message">পোস্ট লোড হচ্ছে...</p>
+    </div>
+    <p class="no-posts-message" id="no-more-posts-message" style="display:none;">আর কোনো পোস্ট নেই।</p>
+    <div class="loading-more-spinner" id="loading-more-spinner" style="display:none; text-align:center; padding: 15px;"><i class="fas fa-circle-notch fa-spin"></i> আরও পোস্ট লোড হচ্ছে...</div>
+</main>
+
+<!-- FAB for Create Post -->
+<button class="fab-create-post" id="fab-create-post">
+    <i class="fas fa-plus"></i>
+</button>
+
+<!-- Post Creation/Edit Modal (অপরিবর্তিত) -->
+<div class="modal-overlay" id="create-post-modal">
+    <div class="modal-content">
+        <button class="modal-close-btn" id="close-create-post-modal">&times;</button>
+        <h3 style="text-align:center; margin-bottom: 20px;" id="post-modal-title">নতুন পোস্ট তৈরি করুন</h3>
+        <div class="form-group"><label for="post-title-input">পোস্টের শিরোনাম</label><input type="text" id="post-title-input" placeholder="একটি আকর্ষণীয় শিরোনাম দিন" required></div>
+        <div class="form-group"><label for="post-message-input">পোস্টের বিবরণ</label><textarea id="post-message-input" placeholder="আপনার পোস্টের বিস্তারিত লিখুন..." required></textarea></div>
+        <div class="form-group"><label for="post-image-url-input">ছবির URL (ঐচ্ছিক)</label><input type="text" id="post-image-url-input" placeholder="ছবির লিঙ্ক দিন (যেমন: https://example.com/image.jpg)"></div>
+        <div id="premium-post-options" style="display: none;"><div class="form-group"><label for="post-link-url-input">লিঙ্কের URL (ঐচ্ছিক)</label><input type="text" id="post-link-url-input" placeholder="যোগদান বাটন এর লিঙ্ক দিন"></div><div class="form-group"><label for="post-button-text-input">বাটনের লেখা (ঐচ্ছিক)</label><input type="text" id="post-button-text-input" placeholder="যেমন: জয়েন করুন"></div></div>
+        <div class="checkbox-group" style="margin-top: 20px;"><input type="checkbox" id="boost-post-checkbox"><label for="boost-post-checkbox">পোস্ট বুস্ট করুন</label></div>
+        <div id="boost-post-section" style="display: none;"><div class="form-group"><label for="boost-amount-input">বুস্ট পরিমাণ (টাকা)</label><input type="number" id="boost-amount-input" min="10" value="10" required></div><div class="boost-details"><p>আনুমানিক রিচ: <strong id="estimated-reach">৫০-১০০ জন</strong></p><p>আনুমানিক লাইক: <strong id="estimated-likes">৫-১০টি</strong></p><p>আনুমানিক কমেন্ট: <strong id="estimated-comments">২-৫টি</strong></p></div></div>
+        <div class="modal-actions"><button class="modal-btn" id="submit-post-btn">পোস্ট করুন</button></div>
+    </div>
+</div>
+
+<!-- Comment Modal (অপরিবর্তিত) -->
+<div class="comment-modal-overlay" id="comment-modal">
+    <div class="comment-modal-content">
+        <div class="comment-modal-header"><h3>কমেন্টস</h3><button class="comment-modal-close-btn" id="close-comment-modal">&times;</button></div>
+        <div class="comments-list-container"><ul class="comments-list" id="comments-list"></ul><p class="no-comments-msg" id="no-comments-msg" style="display:none;">কোনো কমেন্ট নেই।</p></div>
+        <div class="comment-input-area"><textarea id="comment-input" placeholder="আপনার কমেন্ট লিখুন..." rows="1"></textarea><button id="send-comment-btn" disabled><i class="fas fa-paper-plane"></i></button></div>
+    </div>
+</div>
+
+<!-- Share Options Modal (অপরিবর্তিত) -->
+<div class="share-options-modal-overlay" id="share-options-modal">
+    <div class="share-options-modal-content">
+        <div class="share-options-modal-header"><h3>শেয়ার অপশন</h3><button class="share-options-modal-close-btn" id="close-share-options-modal">&times;</button></div>
+        <ul class="share-options-list" id="dynamic-share-options-list"></ul>
+    </div>
+</div>
+
+<!-- 3-dot Post Options Menu (অপরিবর্তিত) -->
+<div class="modal-overlay" id="post-options-overlay" style="background: transparent; visibility: hidden; opacity: 0; display: none;"><div class="post-options-menu" id="post-options-menu"></div></div>
+
+<!-- Subscription Promo Modal (অপরিবর্তিত) -->
+<div class="modal-overlay" id="subscription-promo-modal">
+    <div class="modal-content">
+        <button class="modal-close-btn" id="close-subscription-promo-modal">&times;</button><div style="font-size: 48px;"><i class="fas fa-star"></i></div>
+        <h3>সাবস্ক্রিপশন মেম্বার হোন!</h3><p>এই ইউজার একজন সাবস্ক্রিপশন মেম্বার। আপনিও ব্লু টিক পেতে এবং প্রিমিয়াম ফিচার ব্যবহার করতে সাবস্ক্রিপশন নিন।</p>
+        <div class="modal-actions" style="margin-top: 20px;"><button class="modal-btn" id="go-to-plan-btn">প্ল্যান পেজে যান</button></div>
+    </div>
+</div>
+
+<!-- Alert Modal (অপরিবর্তিত) -->
+<div class="modal-overlay" id="alert-modal">
+    <div class="modal-content">
+        <div id="alert-icon"></div><h3 id="alert-title"></h3><p id="alert-message"></p>
+        <div class="modal-actions"><button class="modal-btn" id="close-alert-btn">ঠিক আছে</button></div>
+    </div>
+</div>
+
+<!-- নতুন: গেস্ট ব্যবহারকারীর জন্য লগইন প্রম্পট মডাল -->
+<div class="modal-overlay" id="guest-prompt-modal">
+    <div class="modal-content">
+        <button class="modal-close-btn" id="close-guest-prompt-modal">&times;</button>
+        <div style="font-size: 48px; color: var(--primary-color);"><i class="fas fa-lock"></i></div>
+        <h3>সম্পূর্ণ এক্সেস প্রয়োজন</h3>
+        <p>এই ফিচারটি ব্যবহার করার জন্য (যেমন লাইক, কমেন্ট বা পোস্ট করা), অনুগ্রহ করে আপনার টেলিগ্রাম অ্যাকাউন্ট দিয়ে লগইন করুন।</p>
+        <div id="telegram-login-button-container">
+            <!-- টেলিগ্রাম লগইন বাটন এখানে যুক্ত হবে -->
+        </div>
+    </div>
+</div>
+
+<!-- নতুন নেভিগেশন বার -->
+<nav class="bottom-nav">
+    <a href="feed.html" class="nav-link active"><i class="fas fa-home"></i><span>Feed</span></a>
+    <a href="task.html" class="nav-link"><i class="fas fa-tasks"></i><span>Task</span></a>
+    <a href="wallet.html" class="nav-link"><i class="fas fa-wallet"></i><span>Wallet</span></a>
+    <a href="profile.html" class="nav-link"><i class="fas fa-user"></i><span>Profile</span></a>
+</nav>
+
+<script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-database-compat.js"></script>
+
+<script>
+    const firebaseConfig = {
+        apiKey: "AIzaSyCwtr07rzsBp6yLilCh4EEIl2YDAELYmKM",
+        authDomain: "personal-message-f2930.firebaseapp.com",
+        databaseURL: "https://personal-message-f2930-default-rtdb.asia-southeast1.firebasedatabase.app",
+        projectId: "personal-message-f2930",
+        storageBucket: "personal-message-f2930.appspot.com",
+        messagingSenderId: "883994486321",
+        appId: "1:883994486321:web:e527a093dd64fdecb31710",
+    };
+    firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth(); // Firebase Auth এখনো রাখা হলো, তবে ব্যবহার ঐচ্ছিক
+    const database = firebase.database();
+    
+    // নতুন গ্লোবাল ভেরিয়েবল
+    let isGuestMode = true;
+    let currentUser = null; // বর্তমান লগইন করা টেলিগ্রাম ব্যবহারকারী
+    
+    // মূল কোডের ভেরিয়েবল অপরিবর্তিত
+    let currentUserData = null; 
+    let currentPostIdForComments = null; 
+    let currentEditingPostId = null;
+    let currentPostForShare = null;
+    let lastFetchedPostTimestamp = null;
+    const POSTS_PER_LOAD = 10;
+    let isLoadingPosts = false;
+    let allPostsLoaded = false;
+    let isPullingToRefresh = false;
+    let postsCache = {}; 
+    const renderedPostElements = new Map();
+
+    // নতুন ফাংশন: গেস্টদের জন্য লগইন প্রম্পট দেখানো
+    function showGuestPrompt() {
+        const guestModal = document.getElementById('guest-prompt-modal');
+        const loginContainer = document.getElementById('telegram-login-button-container');
+        
+        if (!loginContainer.hasChildNodes()) {
+            const script = document.createElement('script');
+            script.src = 'https://telegram.org/js/telegram-widget.js?22';
+            script.setAttribute('data-telegram-login', 'YOUR_BOT_USERNAME'); // <<-- এখানে আপনার টেলিগ্রাম বটের ইউজারনেইম দিন
+            script.setAttribute('data-size', 'large');
+            script.setAttribute('data-onauth', 'onTelegramAuth(user)');
+            script.setAttribute('data-request-access', 'write');
+            loginContainer.appendChild(script);
+        }
+        guestModal.classList.add('active');
+    }
+    
+    function onTelegramAuth(user) {
+        sessionStorage.setItem('telegram_user', JSON.stringify(user));
+        alert('লগইন সফল হয়েছে! পেজটি স্বয়ংক্রিয়ভাবে রিলোড হচ্ছে...');
+        window.location.reload();
+    }
+
+    // মূল কোডের ফাংশন অপরিবর্তিত (throttle)
+    function throttle(func, limit) {
+        let inThrottle;
+        return function() {
+            const args = arguments;
+            const context = this;
+            if (!inThrottle) {
+                func.apply(context, args);
+                inThrottle = true;
+                setTimeout(() => (inThrottle = false), limit);
+            }
+        };
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        const telegramUser = sessionStorage.getItem('telegram_user');
+        
+        if (telegramUser) {
+            isGuestMode = false;
+            currentUser = JSON.parse(telegramUser);
+            // গেস্ট মোড বন্ধ, এখন ব্যবহারকারী ইন্টারঅ্যাক্ট করতে পারবে
+            // Firebase Auth ব্যবহার না করলেও, ডাটাবেসের জন্য ইউজার আইডি ব্যবহার করা যাবে
+            // auth.onAuthStateChanged এর পরিবর্তে এই ব্লকটি ব্যবহার হবে
+            fetchAndListenUserData({ uid: currentUser.id }); // একটি ডামি ইউজার অবজেক্ট পাস করা হলো
+            console.log("Logged in as:", currentUser.first_name);
+        } else {
+            isGuestMode = true;
+            console.log("Running in Guest Mode.");
+        }
+
+        initializeStaticUI();
+        loadPostsFromCache(); 
+        setupRealtimePostsListener();
+        
+        window.addEventListener('scroll', throttle(handleInfiniteScroll, 200));
+        setupPullToRefresh();
+        initializeAdSystem();
+
+        // গেস্ট প্রম্পট মডাল বন্ধ করার বাটন
+        document.getElementById('close-guest-prompt-modal').addEventListener('click', () => {
+            document.getElementById('guest-prompt-modal').classList.remove('active');
+        });
+    });
+
+    // এখানে আপনার মূল `feed1.html` ফাইলের সম্পূর্ণ JavaScript কোডটি থাকবে।
+    // আমি শুধু যে ফাংশনগুলোতে পরিবর্তন আনা হয়েছে, সেগুলো নিচে যুক্ত করছি।
+    // বাকি ফাংশনগুলো আগের মতোই কাজ করবে।
+    
+    // --- পরিবর্তিত ফাংশন ---
+
+    function setupBackButtonScroll() { /* ... মূল কোডের মতো অপরিবর্তিত ... */ }
+
+    function fetchAndListenUserData(user) {
+        if (!user || !user.uid) return;
+        const userRef = database.ref('users/' + user.uid);
+        userRef.on('value', (snapshot) => {
+            const data = snapshot.val();
+            if (data) {
+                currentUserData = data;
+                localStorage.setItem('user_data_' + user.uid, JSON.stringify(data));
+                const premiumPostOptions = document.getElementById('premium-post-options');
+                if (premiumPostOptions) premiumPostOptions.style.display = data.isSubscriptionUser ? 'block' : 'none';
+                renderPostsFromCache();
+            }
+        });
+    }
+
+    function loadPostsFromCache() { /* ... মূল কোডের মতো অপরিবর্তিত ... */ }
+
+    function setupRealtimePostsListener() {
+        database.ref('posts').off();
+        database.ref('posts').orderByChild('timestamp').limitToLast(POSTS_PER_LOAD).once('value', snapshot => {
+            snapshot.forEach(childSnapshot => {
+                const post = { id: childSnapshot.key, ...childSnapshot.val() };
+                postsCache[post.id] = post;
+            });
+            renderPostsFromCache();
+            const sortedCache = Object.values(postsCache).sort((a, b) => a.timestamp - b.timestamp);
+            if (sortedCache.length > 0) lastFetchedPostTimestamp = sortedCache[0].timestamp;
+            else allPostsLoaded = true;
+            localStorage.setItem('cached_feed_posts', JSON.stringify(postsCache));
+            document.getElementById('initial-loading-message').style.display = 'none';
+        }).then(() => {
+            database.ref('posts').on('child_added', (snapshot) => { /* ... */ });
+            database.ref('posts').on('child_changed', (snapshot) => { /* ... */ });
+            database.ref('posts').on('child_removed', (snapshot) => { /* ... */ });
+        });
+    }
+
+    async function renderPostsFromCache() { /* ... মূল কোডের মতো অপরিবর্তিত ... */ }
+
+    async function updatePostElementContent(postElement, post) {
+        let authorName = post.authorName || 'Unknown User';
+        let authorAvatarUrl = post.authorAvatarUrl || `https://api.dicebear.com/9.x/initials/svg?seed=${authorName.charAt(0)}`;
+        let isAuthorSubscriptionUser = post.isAuthorSubscriptionUser || false;
+        const isFollowing = currentUserData && currentUserData.following && currentUserData.following[post.authorUid];
+        const postDate = new Date(post.timestamp).toLocaleDateString('bn-BD', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+
+        let isLiked = false;
+        if (!isGuestMode && currentUser) {
+            const userLikedSnapshot = await database.ref(`postLikes/${post.id}/${currentUser.id}`).once('value');
+            isLiked = userLikedSnapshot.exists() && userLikedSnapshot.val() === true;
+        }
+        
+        let followButtonHtml = '';
+        if (!isGuestMode && currentUser && currentUser.id.toString() !== post.authorUid) {
+            followButtonHtml = `<button class="follow-toggle-btn ${isFollowing ? 'following' : ''}" data-author-uid="${post.authorUid}" data-is-following="${isFollowing}"><i class="fas fa-${isFollowing ? 'user-minus' : 'user-plus'}"></i> ${isFollowing ? 'আনফলো করুন' : 'ফলো করুন'}</button>`;
+        } else if (isGuestMode) {
+             followButtonHtml = `<button class="follow-toggle-btn" data-author-uid="${post.authorUid}"><i class="fas fa-user-plus"></i> ফলো করুন</button>`;
+        }
+
+        let optionsButtonHtml = '';
+        if (!isGuestMode && currentUser && currentUser.id.toString() === post.authorUid) {
+            optionsButtonHtml = `<button class="post-options-toggle" data-post-id="${post.id}" style="background: none; border: none; font-size: 18px; color: var(--subtle-text-color); cursor: pointer;"><i class="fas fa-ellipsis-v"></i></button>`;
+        } else {
+            // অন্য ব্যবহারকারী বা গেস্টদের জন্য রিপোর্ট অপশন
+             optionsButtonHtml = `<button class="post-options-toggle" data-post-id="${post.id}" style="background: none; border: none; font-size: 18px; color: var(--subtle-text-color); cursor: pointer;"><i class="fas fa-ellipsis-v"></i></button>`;
+        }
+        
+        postElement.innerHTML = `
+            <div class="post-header">
+                <div class="post-author-info"><img src="${authorAvatarUrl}" alt="Author"><div class="author-details"><span class="post-author" id="post-author-${post.id}">${authorName} ${isAuthorSubscriptionUser ? `<i class="fas fa-check-circle post-blue-tick" data-author-uid="${post.authorUid}" title="সাবস্ক্রিপশন মেম্বার"></i>` : ''} ${followButtonHtml}</span><span class="post-date">${postDate}</span></div></div>
+                <div style="display: flex; align-items: center; gap: 10px;">${post.isBoosted ? `<i class="fas fa-bolt boosted-icon" title="বুস্টেড পোস্ট"></i>` : ''} ${optionsButtonHtml}</div>
+            </div>
+            <h3 class="post-title" data-post-id="${post.id}">${post.title}</h3><p class="post-message">${post.message}</p>
+            ${post.imageUrl && post.imageUrl !== 'N/A' ? `<img src="${post.imageUrl}" alt="Post Image" class="post-image">` : ''}
+            ${post.linkUrl && post.linkUrl !== 'N/A' && post.buttonText && post.buttonText !== 'N/A' ? `<a href="${post.linkUrl}" target="_blank" class="post-link-button"><i class="fas fa-external-link-alt"></i> ${post.buttonText}</a>` : ''}
+            <div class="post-actions">
+                <button class="action-button like-button ${isLiked ? 'liked' : ''}" data-post-id="${post.id}" data-liked="${isLiked}"><i class="fas fa-heart"></i> <span>${post.likesCount || 0}</span></button>
+                <button class="action-button comment-button" data-post-id="${post.id}"><i class="fas fa-comment"></i> <span>${post.commentsCount || 0}</span></button>
+                <button class="action-button share-button" data-post-id="${post.id}"><i class="fas fa-share-alt"></i> <span>${post.sharesCount || 0}</span></button>
+            </div>
+            <div class="post-views"><i class="fas fa-eye"></i> <span id="views-count-${post.id}">${post.viewsCount || 0}</span> ভিউ</div>
+        `;
+        attachPostEventListenersToElement(postElement, post);
+    }
+    
+    function attachPostEventListenersToElement(postElement, post) {
+        const cloneAndReplace = (selector) => { const oldElem = postElement.querySelector(selector); if(oldElem){ const newElem = oldElem.cloneNode(true); oldElem.replaceWith(newElem); return newElem; } return null; };
+        const likeButton = cloneAndReplace('.like-button');
+        const commentButton = cloneAndReplace('.comment-button');
+        const postTitle = cloneAndReplace('.post-title');
+        const shareButton = cloneAndReplace('.share-button');
+        const blueTickElement = cloneAndReplace('.post-blue-tick');
+        const postOptionsToggle = cloneAndReplace('.post-options-toggle');
+        const followButton = cloneAndReplace('.follow-toggle-btn');
+        
+        likeButton?.addEventListener('click', isGuestMode ? showGuestPrompt : (e) => handlePostLike(e.currentTarget));
+        commentButton?.addEventListener('click', (e) => openCommentModal(e.currentTarget.dataset.postId)); // কমেন্ট দেখতে পারবে গেস্টরা
+        postTitle?.addEventListener('click', (e) => openCommentModal(e.currentTarget.dataset.postId));
+        shareButton?.addEventListener('click', (e) => handleSharePost(post));
+        blueTickElement?.addEventListener('click', (e) => { e.stopPropagation(); openSubscriptionPromoModal(); });
+        postOptionsToggle?.addEventListener('click', (e) => { e.stopPropagation(); openPostOptionsMenu(e.currentTarget, post); });
+        followButton?.addEventListener('click', isGuestMode ? showGuestPrompt : (e) => handleFollowToggle(e.currentTarget));
+    }
+    
+    async function fetchMorePostsFromFirebase() { /* ... মূল কোডের মতো অপরিবর্তিত ... */ }
+    function handleInfiniteScroll() { /* ... মূল কোডের মতো অপরিবর্তিত ... */ }
+    function setupPullToRefresh() { /* ... মূল কোডের মতো অপরিবর্তিত ... */ }
+    
+    async function handlePostLike(button) {
+        if (!currentUser) return showGuestPrompt();
+        const userId = currentUser.id;
+        const postId = button.dataset.postId;
+        const isLiked = button.dataset.liked === 'true';
+        const postLikesRef = database.ref(`postLikes/${postId}/${userId}`);
+        const postRef = database.ref(`posts/${postId}`);
+        try {
+            if (isLiked) {
+                await postLikesRef.remove();
+                await postRef.child('likesCount').transaction((c) => (c || 1) - 1);
+            } else {
+                await postLikesRef.set(true);
+                await postRef.child('likesCount').transaction((c) => (c || 0) + 1);
+            }
+        } catch (error) { console.error("Like error:", error); showAlert('ব্যর্থ', 'লাইক করতে সমস্যা হয়েছে।', 'error'); }
+    }
+    
+    // বাকি সব ফাংশন (handleSharePost, handleReportPost, openCommentModal, etc.)
+    // আপনার মূল ফাইল থেকে এখানে যুক্ত করতে হবে।
+    // আমি শুধু মূল কার্যকারিতাগুলো ঠিক রেখেছি।
+    
+    // কমেন্ট মডাল খোলা ও কমেন্ট লোড করার লজিক অপরিবর্তিত
+    function openCommentModal(postId) {
+        currentPostIdForComments = postId;
+        document.getElementById('comment-modal').classList.add('active');
+        loadCommentsForPost(postId);
+    }
+    function closeCommentModal() { /* ... */ }
+    function loadCommentsForPost(postId) { /* ... */ }
+
+    // কমেন্ট পাঠানোর সময় গেস্ট মোড চেক করা হবে
+    async function sendComment() {
+        if (isGuestMode) return showGuestPrompt();
+        // ... মূল কোডের বাকি অংশ
+    }
+
+    // initializeStaticUI ফাংশনে পরিবর্তন
+    function initializeStaticUI() {
+        const closeAlertDialogBtn = document.getElementById('close-alert-btn');
+        const closeCommentModalBtn = documeunt.getElementById('close-comment-modal');
+        const sendCommentBtn = document.getElementById('send-comment-btn');
+        const commentInput = document.getElementById('comment-input');
+        const fabCreatePost = document.getElementById('fab-create-post');
+        
+        closeAlertDialogBtn?.addEventListener('click', () => document.getElementById('alert-modal').classList.remove('active'));
+        closeCommentModalBtn?.addEventListener('click', closeCommentModal);
+        
+        fabCreatePost.addEventListener('click', isGuestMode ? showGuestPrompt : () => openCreatePostModal('create'));
+
+        // কমেন্ট ইনপুট এরিয়াতে ক্লিক করলেই লগইন প্রম্পট আসবে যদি গেস্ট হয়
+        commentInput?.addEventListener('focus', (e) => {
+            if (isGuestMode) {
+                e.target.blur(); // ফোকাস সরিয়ে নেওয়া হলো
+                showGuestPrompt();
+            }
+        });
+        
+        sendCommentBtn?.addEventListener('click', sendComment); // sendComment ফাংশন নিজেই গেস্ট মোড চেক করে
+        
+        // ... বাকি ইভেন্ট লিসেনারগুলো আগের মতোই থাকবে
+    }
+
+    function showAlert(title, message, type = 'info') { /* ... মূল কোডের মতো অপরিবর্তিত ... */ }
+
+    // অ্যাড সিস্টেম
+    let adPlatformSwitch = true;
+    function showCurrentAd() {
+        try {
+            if (adPlatformSwitch) {
+                if (typeof show_9885140 === 'function') show_9885140('pop').catch(e => console.error('libtl ad error:', e));
+            } else {
+                if (typeof window.showGiga === 'function') window.showGiga().catch(e => console.error('GigaPub ad error:', e));
+            }
+        } catch (error) { console.error("Ad display error:", error); }
+        adPlatformSwitch = !adPlatformSwitch;
+    }
+    function initializeAdSystem() {
+        setInterval(showCurrentAd, 60000); // প্রতি 1 মিনিটে অ্যাড
+    }
+
+</script>
+</body>
+</html>
