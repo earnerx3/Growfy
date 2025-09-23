@@ -8,114 +8,57 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;700&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@600;700&display=swap" rel="stylesheet">
-    <!-- ✅ টেলিগ্রাম ওয়েব অ্যাপের জন্য প্রয়োজনীয় স্ক্রিপ্ট -->
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
 
     <style>
         :root {
-            --primary-color: #1877f2;
-            --background-color: #f0f2f5; 
-            --card-bg-color: #ffffff;
-            --text-color: #050505; 
-            --subtle-text-color: #65676b;
-            --white-color: #ffffff;
-            --border-color: #ddd;
-            --shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            --primary-color: #1877f2; --background-color: #f0f2f5; --card-bg-color: #ffffff;
+            --text-color: #050505; --subtle-text-color: #65676b; --white-color: #ffffff;
+            --border-color: #ddd; --shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
         }
         @keyframes fadeIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
         @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
-
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body { 
-            font-family: 'Noto Sans Bengali', 'Segoe UI', sans-serif; 
-            background-color: var(--background-color); 
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            min-height: 100vh;
-            padding: 20px;
+            font-family: 'Noto Sans Bengali', 'Segoe UI', sans-serif; background-color: var(--background-color); 
+            display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 20px;
         }
-
         .auth-container, .telegram-auth-container {
-            width: 100%;
-            max-width: 400px;
-            background-color: var(--card-bg-color);
-            border-radius: 16px;
-            box-shadow: var(--shadow);
-            overflow: hidden;
-            animation: fadeIn 0.5s ease-out;
-            display: none; /* ডিফল্টভাবে লুকানো থাকবে */
+            width: 100%; max-width: 400px; background-color: var(--card-bg-color); border-radius: 16px;
+            box-shadow: var(--shadow); overflow: hidden; animation: fadeIn 0.5s ease-out; display: none;
         }
-        .auth-container.active, .telegram-auth-container.active {
-            display: block; /* জাভাস্ক্রিপ্ট দিয়ে দেখানো হবে */
-        }
-
-        /* ✅ টেলিগ্রাম ব্যবহারকারীর জন্য লোডিং স্ক্রিন স্টাইল */
-        .telegram-auth-container .auth-body {
-            padding: 40px 25px;
-            text-align: center;
-        }
+        .auth-container.active, .telegram-auth-container.active { display: block; }
+        .telegram-auth-container .auth-body { padding: 40px 25px; text-align: center; }
         .telegram-auth-container .loader {
-            width: 50px;
-            height: 50px;
-            border: 5px solid #f3f3f3;
-            border-top: 5px solid var(--primary-color);
-            border-radius: 50%;
-            animation: spin 1s linear infinite;
-            margin: 0 auto 20px auto;
+            width: 50px; height: 50px; border: 5px solid #f3f3f3; border-top: 5px solid var(--primary-color);
+            border-radius: 50%; animation: spin 1s linear infinite; margin: 0 auto 20px auto;
         }
-        .telegram-auth-container h2 {
-            font-size: 18px;
-            color: var(--text-color);
-            margin-bottom: 10px;
-        }
-        .telegram-auth-container p {
-            font-size: 14px;
-            color: var(--subtle-text-color);
-        }
-
-
-        /* সাধারণ লগইন/রেজিস্ট্রেশন ফর্মের স্টাইল */
-        .auth-header {
-            padding: 25px;
-            text-align: center;
-            background-color: var(--primary-color);
-            color: var(--white-color);
-        }
-        .auth-header h1 {
-            font-family: 'Oswald', sans-serif;
-            font-size: 32px;
-            margin-bottom: 5px;
-        }
+        .telegram-auth-container h2 { font-size: 18px; color: var(--text-color); margin-bottom: 10px; }
+        .telegram-auth-container p { font-size: 14px; color: var(--subtle-text-color); }
+        .auth-header { padding: 25px; text-align: center; background-color: var(--primary-color); color: var(--white-color); }
+        .auth-header h1 { font-family: 'Oswald', sans-serif; font-size: 32px; margin-bottom: 5px; }
         .auth-tabs { display: flex; }
         .tab-btn {
-            flex: 1; padding: 15px; border: none; background-color: #f7f7f7;
-            font-size: 16px; font-weight: 600; cursor: pointer; color: var(--subtle-text-color);
+            flex: 1; padding: 15px; border: none; background-color: #f7f7f7; font-size: 16px;
+            font-weight: 600; cursor: pointer; color: var(--subtle-text-color);
             border-bottom: 3px solid transparent; transition: all 0.2s;
         }
         .tab-btn.active { color: var(--primary-color); border-bottom-color: var(--primary-color); background-color: var(--white-color); }
         .auth-body { padding: 25px; }
-        .form-view { display: none; }
-        .form-view.active { display: block; }
+        .form-view { display: none; } .form-view.active { display: block; }
         .form-group { margin-bottom: 20px; position: relative; }
         .form-group i { position: absolute; left: 15px; top: 50%; transform: translateY(-50%); color: var(--subtle-text-color); }
         .form-group input { width: 100%; padding: 12px 15px 12px 45px; border: 1px solid var(--border-color); border-radius: 8px; font-size: 15px; font-family: inherit; }
         .form-group .toggle-password { position: absolute; right: 15px; top: 50%; transform: translateY(-50%); cursor: pointer; }
         .submit-btn { width: 100%; background-color: var(--primary-color); color: var(--white-color); border: none; padding: 14px; border-radius: 8px; font-size: 16px; font-weight: 700; cursor: pointer; transition: background-color 0.2s; }
-        .submit-btn:hover { background-color: #166fe5; }
         #error-message { color: #c0392b; text-align: center; margin-top: 15px; font-size: 14px; display: none; }
     </style>
 </head>
 <body>
-    <!-- সাধারণ ব্যবহারকারীদের জন্য লগইন/রেজিস্ট্রেশন কন্টেইনার -->
     <div id="standardAuth" class="auth-container">
-        <div class="auth-header">
-            <h1>Growfy</h1>
-            <p>আপনার অ্যাকাউন্টে প্রবেশ করুন</p>
-        </div>
+        <div class="auth-header"><h1>Growfy</h1><p>আপনার অ্যাকাউন্টে প্রবেশ করুন</p></div>
         <div class="auth-tabs">
-            <button class="tab-btn active" data-view="loginView">লগইন</button>
-            <button class="tab-btn" data-view="registerView">রেজিস্ট্রেশন</button>
+            <button class="tab-btn active" data-view="loginView">লগইন</button><button class="tab-btn" data-view="registerView">রেজিস্ট্রেশন</button>
         </div>
         <div class="auth-body">
             <div id="loginView" class="form-view active">
@@ -137,110 +80,92 @@
             <p id="error-message"></p>
         </div>
     </div>
-
-    <!-- ✅ টেলিগ্রাম ব্যবহারকারীদের জন্য স্বয়ংক্রিয় লগইন কন্টেইনার -->
     <div id="telegramAuth" class="telegram-auth-container">
          <div class="auth-header"><h1>Growfy</h1></div>
          <div class="auth-body">
             <div class="loader"></div>
-            <h2 id="telegram-user-name">স্বাগতম!</h2>
-            <p>আপনাকে স্বয়ংক্রিয়ভাবে লগইন করা হচ্ছে...</p>
+            <h2 id="telegram-user-name">স্বাগতম!</h2><p>আপনাকে স্বয়ংক্রিয়ভাবে লগইন করা হচ্ছে...</p>
          </div>
     </div>
 
-
-    <!-- Firebase SDKs -->
     <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-firestore-compat.js"></script>
 
     <script>
         const firebaseConfig = {
-          apiKey: "AIzaSyD47fqKpliPqz64458u4Oxc2ymn6VEdPvw",
-          authDomain: "growfy-cd6ac.firebaseapp.com",
-          databaseURL: "https://growfy-cd6ac-default-rtdb.asia-southeast1.firebasedatabase.app",
-          projectId: "growfy-cd6ac",
-          storageBucket: "growfy-cd6ac.firebasestorage.app",
-          messagingSenderId: "452195809736",
-          appId: "1:452195809736:web:11204e0fd1e01e92a9a8fd",
-          measurementId: "G-DFDJRCX4ED"
+            apiKey: "AIzaSyD47fqKpliPqz64458u4Oxc2ymn6VEdPvw",
+            authDomain: "growfy-cd6ac.firebaseapp.com",
+            databaseURL: "https://growfy-cd6ac-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "growfy-cd6ac",
+            storageBucket: "growfy-cd6ac.firebasestorage.app",
+            messagingSenderId: "452195809736",
+            appId: "1:452195809736:web:11204e0fd1e01e92a9a8fd",
+            measurementId: "G-DFDJRCX4ED"
         };
         
         firebase.initializeApp(firebaseConfig);
         const auth = firebase.auth();
         const db = firebase.firestore();
 
-        // --- পেজ লোড হওয়ার সাথে সাথে মূল লজিক শুরু ---
         window.addEventListener('load', function () {
             try {
                 const tg = window.Telegram.WebApp;
-                tg.ready(); // টেলিগ্রামকে জানানো যে অ্যাপ প্রস্তুত
-
-                // ✅ চেক করা হচ্ছে ব্যবহারকারী টেলিগ্রাম থেকে এসেছেন কিনা
+                tg.ready();
                 if (tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.id) {
-                    document.getElementById('telegramAuth').classList.add('active'); // লোডিং স্ক্রিন দেখানো
+                    document.getElementById('telegramAuth').classList.add('active');
                     handleTelegramAuth(tg.initDataUnsafe.user);
                 } else {
-                    // টেলিগ্রাম থেকে না আসলে সাধারণ ফর্ম দেখানো
                     document.getElementById('standardAuth').classList.add('active');
                     setupStandardAuth();
                 }
             } catch (error) {
-                // কোনো কারণে টেলিগ্রাম অবজেক্ট না পাওয়া গেলে
                 document.getElementById('standardAuth').classList.add('active');
                 setupStandardAuth();
             }
         });
 
-        // --- টেলিগ্রাম ব্যবহারকারীদের জন্য লগইন/রেজিস্ট্রেশন হ্যান্ডলার ---
         async function handleTelegramAuth(tgUser) {
             document.getElementById('telegram-user-name').textContent = `স্বাগতম, ${tgUser.first_name}!`;
             
-            // একটি ইউনিক ইমেইল এবং পাসওয়ার্ড তৈরি করা হচ্ছে (নিরাপত্তার জন্য ব্যাকএন্ড ব্যবহার করা উচিত)
             const tgId = tgUser.id.toString();
-            const email = `${tgUser.username || tgId}@telegram.growfy.user`; 
-            const password = `tg_user_${tgId}_secure_password`; // পাসওয়ার্ড অনুমান করা কঠিন করতে হবে
+            const email = `${tgUser.username || tgId}@telegram.growfy.user`;
+            const password = `tg_user_secure_${tgId}`;
             const fullName = `${tgUser.first_name || ''} ${tgUser.last_name || ''}`.trim();
 
             try {
-                // প্রথমে লগইন করার চেষ্টা করা
                 await auth.signInWithEmailAndPassword(email, password);
-                window.location.href = 'index.html'; // সফল হলে হোমপেজে পাঠানো
+                window.location.href = 'index.html';
             } catch (error) {
-                // যদি ব্যবহারকারী না থাকেন, তাহলে নতুন অ্যাকাউন্ট তৈরি করা
                 if (error.code === 'auth/user-not-found' || error.code === 'auth/invalid-credential') {
-                    const userCredential = await auth.createUserWithEmailAndPassword(email, password);
-                    const user = userCredential.user;
-                    
-                    const walletId = 'GRW' + Date.now().toString().slice(-6) + Math.random().toString().slice(2, 4).toUpperCase();
-                    
-                    // Firestore-এ ব্যবহারকারীর তথ্য সেভ করা
-                    await db.collection('users').doc(user.uid).set({
-                        tgId: tgUser.id,
-                        fullName: fullName,
-                        email: email, 
-                        tgUsername: tgUser.username || 'N/A',
-                        profileImageUrl: tgUser.photo_url || '', // টেলিগ্রামের প্রোফাইল ছবি সেভ করা
-                        walletId: walletId,
-                        walletBalance: 0,
-                        createdAt: firebase.firestore.FieldValue.serverTimestamp()
-                    });
-                    
-                    window.location.href = 'index.html';
+                    try {
+                        const userCredential = await auth.createUserWithEmailAndPassword(email, password);
+                        const user = userCredential.user;
+                        
+                        await db.collection('users').doc(user.uid).set({
+                            tgId: tgUser.id,
+                            fullName: fullName,
+                            email: email,
+                            tgUsername: tgUser.username || 'N/A',
+                            profileImageUrl: tgUser.photo_url || '',
+                            walletId: 'GRW' + Date.now().toString().slice(-6) + Math.random().toString().slice(2, 4),
+                            walletBalance: 0,
+                            createdAt: firebase.firestore.FieldValue.serverTimestamp()
+                        });
+                        
+                        window.location.href = 'index.html';
+                    } catch (creationError) {
+                        console.error("Firebase Create Error:", creationError);
+                        alert(`অ্যাকাউন্ট তৈরিতে সমস্যা: ${creationError.message}`);
+                    }
                 } else {
-                    console.error("Authentication error:", error);
-                    alert("একটি সমস্যা হয়েছে। দয়া করে আবার চেষ্টা করুন।");
-                    // সমস্যা হলে সাধারণ লগইন পেজ দেখানো যেতে পারে
-                    document.getElementById('telegramAuth').classList.remove('active');
-                    document.getElementById('standardAuth').classList.add('active');
-                    setupStandardAuth();
+                    console.error("Firebase Login Error:", error);
+                    alert(`লগইন করতে সমস্যা: ${error.message}`);
                 }
             }
         }
 
-        // --- সাধারণ ব্যবহারকারীদের জন্য লগইন/রেজিস্ট্রেশন সেটআপ ---
         function setupStandardAuth() {
-            // (এই অংশটি আগের কোডের মতোই অপরিবর্তিত)
             const tabBtns = document.querySelectorAll('.tab-btn');
             const formViews = document.querySelectorAll('.form-view');
             const loginForm = document.getElementById('loginForm');
@@ -249,12 +174,8 @@
 
             tabBtns.forEach(tab => {
                 tab.addEventListener('click', () => {
-                    tabBtns.forEach(t => t.classList.remove('active'));
-                    tab.classList.add('active');
-                    formViews.forEach(view => {
-                        view.classList.remove('active');
-                        if(view.id === tab.dataset.view) view.classList.add('active');
-                    });
+                    tabBtns.forEach(t => t.classList.remove('active')); tab.classList.add('active');
+                    formViews.forEach(view => { view.classList.remove('active'); if(view.id === tab.dataset.view) view.classList.add('active'); });
                     errorMessage.style.display = 'none';
                 });
             });
@@ -263,51 +184,30 @@
                 icon.addEventListener('click', function() {
                     const input = this.previousElementSibling;
                     const type = input.getAttribute('type') === 'password' ? 'text' : 'password';
-                    input.setAttribute('type', type);
-                    this.classList.toggle('fa-eye');
-                    this.classList.toggle('fa-eye-slash');
+                    input.setAttribute('type', type); this.classList.toggle('fa-eye'); this.classList.toggle('fa-eye-slash');
                 });
             });
 
             registerForm.addEventListener('submit', (e) => {
                 e.preventDefault();
-                const name = document.getElementById('registerName').value;
-                const email = document.getElementById('registerEmail').value;
-                const phone = document.getElementById('registerPhone').value;
-                const password = document.getElementById('registerPassword').value;
+                const name = document.getElementById('registerName').value, email = document.getElementById('registerEmail').value,
+                      phone = document.getElementById('registerPhone').value, password = document.getElementById('registerPassword').value;
 
-                auth.createUserWithEmailAndPassword(email, password)
-                    .then((userCredential) => {
-                        const user = userCredential.user;
-                        const walletId = 'GRW' + Date.now().toString().slice(-6) + Math.random().toString().slice(2, 4).toUpperCase();
-                        
-                        return db.collection('users').doc(user.uid).set({
-                            fullName: name, email: email, phone: phone,
-                            walletId: walletId, walletBalance: 0,
-                            createdAt: firebase.firestore.FieldValue.serverTimestamp()
-                        });
-                    })
-                    .then(() => {
-                        alert('রেজিস্ট্রেশন সফল হয়েছে! আপনাকে হোমপেজে নিয়ে যাওয়া হচ্ছে।');
-                        window.location.href = 'index.html';
-                    })
-                    .catch((error) => {
-                        errorMessage.textContent = error.message;
-                        errorMessage.style.display = 'block';
+                auth.createUserWithEmailAndPassword(email, password).then((cred) => {
+                    return db.collection('users').doc(cred.user.uid).set({
+                        fullName: name, email: email, phone: phone,
+                        walletId: 'GRW' + Date.now().toString().slice(-6) + Math.random().toString().slice(2, 4),
+                        walletBalance: 0, createdAt: firebase.firestore.FieldValue.serverTimestamp()
                     });
+                }).then(() => { window.location.href = 'index.html'; })
+                  .catch(err => { errorMessage.textContent = err.message; errorMessage.style.display = 'block'; });
             });
 
             loginForm.addEventListener('submit', (e) => {
                 e.preventDefault();
-                const email = document.getElementById('loginEmail').value;
-                const password = document.getElementById('loginPassword').value;
-
-                auth.signInWithEmailAndPassword(email, password)
-                    .then(() => { window.location.href = 'index.html'; })
-                    .catch((error) => {
-                        errorMessage.textContent = error.message;
-                        errorMessage.style.display = 'block';
-                    });
+                const email = document.getElementById('loginEmail').value, password = document.getElementById('loginPassword').value;
+                auth.signInWithEmailAndPassword(email, password).then(() => { window.location.href = 'index.html'; })
+                  .catch(err => { errorMessage.textContent = err.message; errorMessage.style.display = 'block'; });
             });
         }
     </script>
